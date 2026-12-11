@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ecopicos — ระบบวิเคราะห์และฐานข้อมูลสัตว์สำหรับนักศึกษาชีววิทยา (Turso DB)</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Noto Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          },
+          colors: {
+            eco: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b'
+            },
+            turso: {
+              400: '#4ff8d2',
+              500: '#14b8a6',
+              600: '#0d9488'
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-200 selection:text-emerald-900">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+
+        <!-- Brand Logo & Repository Badge -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow-md shadow-emerald-600/20 shrink-0">
+            <!-- Leaf + Microscope Emblem SVG -->
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c4.97 0 9 4.03 9 9 0 3.5-2 6.53-4.92 8.03M12 3C7.03 3 3 7.03 3 12c0 2.55 1.06 4.85 2.77 6.49M12 3v9m0 0l5-3m-5 3l-4 4m4-4v9" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-none">Ecopicos</h1>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                <svg class="w-3.5 h-3.5 text-slate-700" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+                </svg>
+                GitHub Repo
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Bio-Taxonomy &amp; Animal Database สำหรับนักศึกษาชีววิทยา</p>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs + Turso DB Connection Button -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <nav class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80" aria-label="Main navigation">
+            <button type="button" data-tab="analyze" onclick="switchTab('analyze')" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm">
+              1. วิเคราะห์สัตว์
+            </button>
+            <button type="button" data-tab="database" onclick="switchTab('database')" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 hover:text-slate-900">
+              2. คลังข้อมูล (<span id="navRecordCount">0</span>)
+            </button>
+            <button type="button" data-tab="repo" onclick="switchTab('repo')" class="tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 hover:text-slate-900">
+              3. GitHub &amp; Turso
+            </button>
+          </nav>
+
+          <!-- Live Turso Database Status Pill -->
+          <button type="button" onclick="openTursoModal()" id="tursoStatusBtn" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 transition-colors shadow-sm" title="ตั้งค่าการเชื่อมต่อฐานข้อมูล Turso">
+            <span id="tursoStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+            <span id="tursoStatusLabel">Demo Mode (Local)</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== TAB 1: ANALYZE WORKFLOW (3 STEPS) ==================== -->
+    <section id="tab-analyze" class="space-y-6">
+
+      <!-- Hero Banner Summarizing App Purpose -->
+      <div class="rounded-2xl bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white p-6 sm:p-8 shadow-lg relative overflow-hidden">
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div class="max-w-2xl space-y-2">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-medium text-emerald-100 border border-white/20">
+              <span>Biology Field Companion</span>
+              <span class="opacity-50">&bull;</span>
+              <span>Powered by Turso (libSQL)</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              วิเคราะห์สปีชีส์ ลักษณะ และนิสัยของสัตว์จากภาพถ่าย
+            </h2>
+            <p class="text-sm sm:text-base text-emerald-100/90 leading-relaxed">
+              ออกแบบมาเพื่อนักศึกษาชีววิทยาในการบันทึกข้อมูลภาคสนาม เพียงอัปโหลดรูปภาพสัตว์ แอปจะตรวจสอบและวิเคราะห์ข้อมูลภาพ พร้อมบันทึกลงฐานข้อมูล <strong>Turso Edge SQLite</strong> ได้ทันที
+            </p>
+          </div>
+
+          <!-- 3-Step Visual Indicator (Matching Worksheet Workflow) -->
+          <div class="grid grid-cols-3 gap-2 sm:gap-3 shrink-0">
+            <div id="stepBadge1" class="rounded-xl bg-white/20 border border-white/30 p-3 text-center transition-all">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-200">Step 1</div>
+              <div class="text-xs sm:text-sm font-semibold mt-1">ใส่ภาพสัตว์</div>
+            </div>
+            <div id="stepBadge2" class="rounded-xl bg-white/10 border border-white/15 p-3 text-center transition-all opacity-75">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-200">Step 2</div>
+              <div class="text-xs sm:text-sm font-semibold mt-1">ตรวจ &amp; วิเคราะห์</div>
+            </div>
+            <div id="stepBadge3" class="rounded-xl bg-white/10 border border-white/15 p-3 text-center transition-all opacity-75">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-200">Step 3</div>
+              <div class="text-xs sm:text-sm font-semibold mt-1">แสดงผล &amp; เก็บ DB</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main 2-Column Workspace -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT COLUMN: STEP 1 (PHOTO INPUT & IMAGE METADATA) -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">ขั้นตอนที่ 1</span>
+              <h3 class="text-lg font-bold text-slate-900">นำเข้าภาพถ่ายสัตว์</h3>
+            </div>
+            <button type="button" onclick="resetAnalyzer()" class="text-xs font-medium text-slate-500 hover:text-slate-800 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition-colors">
+              ล้างข้อมูล
+            </button>
+          </div>
+
+          <!-- Upload Dropzone -->
+          <div id="dropZone" class="relative group border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-2xl p-6 text-center transition-all bg-slate-50/70 hover:bg-emerald-50/40 cursor-pointer">
+            <input type="file" id="animalFileInput" accept="image/*" class="hidden" onchange="handleFileSelect(event)" />
+
+            <!-- Empty Upload Prompt -->
+            <div id="uploadPlaceholder" class="space-y-3 py-4">
+              <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center group-hover:scale-105 transition-transform">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm font-semibold text-slate-800">คลิกเพื่อเลือกรูปภาพ หรือลากไฟล์มาวางที่นี่</p>
+                <p class="text-xs text-slate-500 mt-1">รองรับ JPG, PNG, WebP (ระบบจะบีบอัดภาพอัตโนมัติสำหรับเก็บใน Turso)</p>
+              </div>
+            </div>
+
+            <!-- Image Preview Container -->
+            <div id="previewContainer" class="hidden space-y-3">
+              <div class="relative rounded-xl overflow-hidden bg-slate-900/5 border border-slate-200 aspect-[4/3] flex items-center justify-center">
+                <img id="previewImg" src="" alt="ตัวอย่างภาพสัตว์" class="w-full h-full object-contain" />
+                <!-- Scanning Overlay Animation during Step 2 -->
+                <div id="scanOverlay" class="hidden absolute inset-0 bg-emerald-950/60 backdrop-blur-[2px] flex flex-col items-center justify-center text-white p-4">
+                  <div class="w-12 h-12 rounded-full border-4 border-emerald-400/30 border-t-emerald-300 animate-spin mb-3"></div>
+                  <p class="text-sm font-bold tracking-wide" id="scanStatusText">กำลังตรวจสอบข้อมูลภาพ...</p>
+                  <p class="text-xs text-emerald-200 mt-1" id="scanSubText">วิเคราะห์โทนสี โครงสร้าง และเปรียบเทียบฐานข้อมูลสปีชีส์</p>
+                </div>
+              </div>
+              <div class="flex items-center justify-between text-xs text-slate-600 bg-slate-100 rounded-xl px-3 py-2">
+                <span id="fileMetaName" class="font-medium truncate max-w-[65%]">specimen.jpg</span>
+                <span id="fileMetaSize" class="text-slate-500 font-mono">0 KB</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Sample Field Photos for Instant Testing -->
+          <div class="space-y-2">
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">หรือทดลองใช้ภาพตัวอย่างภาคสนาม (คลิกเลือกได้ทันที)</p>
+            <div id="sampleButtonsGrid" class="grid grid-cols-3 gap-2">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+
+          <!-- Optional Field Metadata Input -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+            <div>
+              <label for="fieldLocation" class="block text-xs font-semibold text-slate-700 mb-1">สถานที่พบ (Field Site)</label>
+              <input type="text" id="fieldLocation" placeholder="เช่น อุทยานแห่งชาติเขาใหญ่" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" />
+            </div>
+            <div>
+              <label for="observerName" class="block text-xs font-semibold text-slate-700 mb-1">ผู้บันทึกข้อมูล</label>
+              <input type="text" id="observerName" value="นักศึกษาชีววิทยา (Ecopicos)" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" />
+            </div>
+          </div>
+
+          <!-- Primary Analyze Action Button -->
+          <button type="button" id="analyzeBtn" onclick="runImageAnalysis()" disabled class="w-full py-3.5 px-4 rounded-xl font-bold text-sm sm:text-base text-white bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+            <span>ขั้นตอนที่ 2: ตรวจข้อมูลภาพและวิเคราะห์สปีชีส์</span>
+          </button>
+        </div>
+
+        <!-- RIGHT COLUMN: STEP 2 & STEP 3 (ANALYSIS TELEMETRY + RESULTS + SAVE TO TURSO) -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 min-h-[520px] flex flex-col">
+
+          <!-- Waiting Empty State -->
+          <div id="resultEmptyState" class="flex-1 flex flex-col items-center justify-center text-center py-12 px-4">
+            <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-4">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800">รอรับภาพสัตว์เพื่อเริ่มการวิเคราะห์</h3>
+            <p class="text-sm text-slate-500 max-w-md mt-2 leading-relaxed">
+              เมื่อคุณอัปโหลดภาพหรือเลือกภาพตัวอย่างทางด้านซ้าย ระบบจะแสดงผลการจำแนก
+              <strong class="text-slate-700">สปีชีส์ (Species)</strong>,
+              <strong class="text-slate-700">ลักษณะที่สังเกตได้ (Characteristics)</strong> และ
+              <strong class="text-slate-700">นิสัยของสัตว์ (Behavior)</strong> พร้อมบันทึกข้อมูลลงฐานข้อมูล Turso
+            </p>
+          </div>
+
+          <!-- Populated Result Panel (Step 3) -->
+          <div id="resultContent" class="hidden flex-1 flex flex-col space-y-5">
+
+            <!-- Header + Confidence + Manual Override Selector for Lab Accuracy -->
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-slate-100">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">ขั้นตอนที่ 3: ผลการวิเคราะห์</span>
+                  <span id="resConfidenceBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">ความแม่นยำ 94%</span>
+                  <span id="resClassBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200">Aves (นก)</span>
+                </div>
+                <h3 id="resSpeciesTh" class="text-2xl font-extrabold text-slate-900 mt-1">นกเงือกกรามช้าง (นกกก)</h3>
+                <p class="text-sm text-slate-600">
+                  <span id="resSpeciesEn" class="font-medium">Great Hornbill</span> &bull;
+                  <em id="resScientific" class="font-serif text-emerald-800 font-semibold">Buceros bicornis</em>
+                </p>
+              </div>
+
+              <!-- Allow Biology Students to Adjust Species Classification if needed -->
+              <div class="sm:text-right shrink-0">
+                <label for="speciesOverrideSelect" class="block text-[11px] font-semibold text-slate-500 mb-1">เทียบเคียง / ปรับแก้สปีชีส์</label>
+                <select id="speciesOverrideSelect" onchange="applySpeciesOverride(this.value)" class="text-xs font-medium px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 max-w-full">
+                  <!-- Populated via JS -->
+                </select>
+              </div>
+            </div>
+
+            <!-- Image Telemetry Strip (Proof of Step 2 Pixel Analysis) -->
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-slate-600">แถบสีเด่นที่ตรวจพบ:</span>
+                <div id="colorSwatches" class="flex items-center gap-1.5"></div>
+              </div>
+              <div class="flex items-center gap-3 text-slate-500 font-mono">
+                <span id="telemetryDims">0x0 px</span>
+                <span>&bull;</span>
+                <span id="telemetryLuminance">Brightness: 0%</span>
+              </div>
+            </div>
+
+            <!-- Editable Scientific Fields (Species / Observable Characteristics / Behavior) -->
+            <div class="grid grid-cols-1 gap-4 flex-1">
+              <!-- Card A: Species Info (Editable) -->
+              <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
+                <div class="flex items-center gap-2 text-emerald-900 font-bold text-sm">
+                  <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs">1</span>
+                  <span>ข้อมูลสปีชีส์และอนุกรมวิธาน (Species &amp; Taxonomy)</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">ชื่อไทย</label>
+                    <input type="text" id="editSpeciesTh" class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">ชื่อวิทยาศาสตร์</label>
+                    <input type="text" id="editScientific" class="w-full px-3 py-1.5 text-sm italic rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">ชั้น (Class)</label>
+                    <select id="editClass" class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                      <option value="Mammalia (สัตว์เลี้ยงลูกด้วยนม)">Mammalia (สัตว์เลี้ยงลูกด้วยนม)</option>
+                      <option value="Aves (นก)">Aves (นก)</option>
+                      <option value="Reptilia (สัตว์เลื้อยคลาน)">Reptilia (สัตว์เลื้อยคลาน)</option>
+                      <option value="Amphibia (สัตว์สะเทินน้ำสะเทินบก)">Amphibia (สัตว์สะเทินน้ำสะเทินบก)</option>
+                      <option value="Insecta (แมลง)">Insecta (แมลง)</option>
+                      <option value="Other (อื่นๆ)">Other (อื่นๆ)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card B: Observable Characteristics -->
+              <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
+                <label for="editCharacteristics" class="flex items-center gap-2 text-slate-900 font-bold text-sm">
+                  <span class="w-6 h-6 rounded-lg bg-teal-600 text-white flex items-center justify-center text-xs">2</span>
+                  <span>ลักษณะที่สังเกตได้ (Observable Characteristics)</span>
+                </label>
+                <textarea id="editCharacteristics" rows="3" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none leading-relaxed"></textarea>
+              </div>
+
+              <!-- Card C: Behavior / Habits -->
+              <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
+                <label for="editBehavior" class="flex items-center gap-2 text-slate-900 font-bold text-sm">
+                  <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs">3</span>
+                  <span>นิสัยและพฤติกรรมของสัตว์ (Behavior &amp; Habits)</span>
+                </label>
+                <textarea id="editBehavior" rows="3" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none leading-relaxed"></textarea>
+              </div>
+            </div>
+
+            <!-- Save to Turso Database Action Bar -->
+            <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+              <p class="text-xs text-slate-500">
+                ปลายทางบันทึก: <strong id="saveTargetLabel" class="text-slate-700">Local Demo Storage (ตั้งค่า Turso เพื่อซิงก์คลาวด์)</strong>
+              </p>
+              <button type="button" id="saveDbBtn" onclick="saveCurrentObservation()" class="px-5 py-3 rounded-xl font-bold text-sm text-white bg-teal-600 hover:bg-teal-700 shadow-md shadow-teal-600/20 transition-all flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+                </svg>
+                <span>บันทึกลงฐานข้อมูล Turso</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DATABASE EXPLORER (TURSO ARCHIVE) ==================== -->
+    <section id="tab-database" class="hidden space-y-6">
+
+      <!-- Database Header & Controls -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">คลังข้อมูลสัตว์ที่บันทึกไว้ (Animal Observations Database)</h2>
+            <p class="text-sm text-slate-500 mt-0.5">จัดเก็บภาพถ่าย สปีชีส์ ลักษณะที่สังเกตได้ และนิสัยของสัตว์ในตาราง <code class="px-1.5 py-0.5 rounded bg-slate-100 text-teal-700 font-mono text-xs">animal_observations</code></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="refreshDatabaseRecords()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors inline-flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+              </svg>
+              รีเฟรชข้อมูล
+            </button>
+            <button type="button" onclick="exportDatabaseCSV()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors inline-flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+              </svg>
+              ส่งออก CSV (รายงานแล็บ)
+            </button>
+            <button type="button" onclick="openTursoModal()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-600 hover:bg-teal-700 text-white transition-colors inline-flex items-center gap-1.5">
+              ตั้งค่า Turso DB
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Taxonomy Class Filter -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-2 border-t border-slate-100">
+          <div class="sm:col-span-8 relative">
+            <input type="text" id="dbSearchInput" oninput="renderDatabaseGrid()" placeholder="ค้นหาชื่อสัตว์, ชื่อวิทยาศาสตร์, ลักษณะ, นิสัย หรือสถานที่พบ..." class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+          </div>
+          <div class="sm:col-span-4">
+            <select id="dbClassFilter" onchange="renderDatabaseGrid()" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="ALL">ทุกกลุ่มอนุกรมวิธาน (All Classes)</option>
+              <option value="Mammalia">Mammalia (สัตว์เลี้ยงลูกด้วยนม)</option>
+              <option value="Aves">Aves (นก)</option>
+              <option value="Reptilia">Reptilia (สัตว์เลื้อยคลาน)</option>
+              <option value="Amphibia">Amphibia (สัตว์สะเทินน้ำสะเทินบก)</option>
+              <option value="Insecta">Insecta (แมลง)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Specimen Cards Grid -->
+      <div id="databaseGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Live Turso SQL Query Console Log -->
+      <div class="bg-slate-900 text-slate-100 rounded-2xl p-5 shadow-md space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-teal-400"></span>
+            <h3 class="text-sm font-bold font-mono text-teal-300">Turso libSQL Query Activity Log</h3>
+          </div>
+          <button type="button" onclick="clearQueryLog()" class="text-xs text-slate-400 hover:text-white px-2 py-1 rounded bg-slate-800">ล้าง Log</button>
+        </div>
+        <div id="sqlLogContainer" class="font-mono text-xs space-y-1.5 max-h-44 overflow-y-auto pr-2 text-slate-300">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: GITHUB REPOSITORY & TURSO SETUP GUIDE ==================== -->
+    <section id="tab-repo" class="hidden space-y-6">
+
+      <!-- Project README-Style Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-900 text-white px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <svg class="w-8 h-8 text-teal-400 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+            </svg>
+            <div>
+              <h2 class="text-xl font-bold tracking-tight">ecopicos / animal-database-web</h2>
+              <p class="text-xs sm:text-sm text-slate-300">Single-File GitHub Pages App + Turso (libSQL) HTTP Pipeline Database</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">HTML5 + Tailwind</span>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-teal-500/20 text-teal-300 border border-teal-400/30">Turso libSQL</span>
+          </div>
+        </div>
+
+        <div class="p-6 space-y-8">
+
+          <!-- App & Database Design Spec (From Worksheet) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-5 space-y-3">
+              <h3 class="font-bold text-emerald-900 text-base">ข้อมูลจากใบงานออกแบบแอปและฐานข้อมูล</h3>
+              <ul class="text-sm text-slate-700 space-y-2">
+                <li><strong>ชื่อแอป:</strong> Ecopicos</li>
+                <li><strong>กลุ่มเป้าหมาย:</strong> นักศึกษาชีววิทยา</li>
+                <li><strong>ความสามารถ:</strong> รับรูปภาพ, เก็บข้อมูล, แสดงข้อมูลสัตว์</li>
+                <li><strong>ข้อมูลที่จัดเก็บในฐานข้อมูล:</strong> ภาพถ่ายสัตว์, ข้อมูลสปีชีส์, ลักษณะที่สังเกตได้ และนิสัยของสัตว์</li>
+                <li><strong>ขั้นตอนการทำงาน:</strong> 1) ใส่ภาพสัตว์ &rarr; 2) ตรวจข้อมูลภาพและวิเคราะห์ &rarr; 3) แสดงสปีชีส์ ลักษณะ และนิสัย</li>
+              </ul>
+            </div>
+
+            <!-- Developer Team Card -->
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-5 space-y-3">
+              <h3 class="font-bold text-slate-900 text-base">คณะผู้พัฒนา (Developers)</h3>
+              <div class="space-y-2.5">
+                <div class="flex items-center gap-3 p-2.5 rounded-xl bg-white border border-slate-200/80">
+                  <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center shrink-0">08</span>
+                  <div class="text-sm font-semibold text-slate-800">นายธัญพิสิษฐ์ ศรีสุวรรณ <span class="text-slate-500 font-normal">(เลขที่ 8)</span></div>
+                </div>
+                <div class="flex items-center gap-3 p-2.5 rounded-xl bg-white border border-slate-200/80">
+                  <span class="w-8 h-8 rounded-lg bg-teal-100 text-teal-800 font-bold text-xs flex items-center justify-center shrink-0">22</span>
+                  <div class="text-sm font-semibold text-slate-800">นายนราวุฒิ เลือกนารี <span class="text-slate-500 font-normal">(เลขที่ 22)</span></div>
+                </div>
+                <div class="flex items-center gap-3 p-2.5 rounded-xl bg-white border border-slate-200/80">
+                  <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-xs flex items-center justify-center shrink-0">33</span>
+                  <div class="text-sm font-semibold text-slate-800">นายวุฒิพงศ์ ระลึกมูล <span class="text-slate-500 font-normal">(เลขที่ 33)</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step-by-Step Turso CLI & GitHub Pages Deployment -->
+          <div class="space-y-4">
+            <h3 class="text-lg font-bold text-slate-900">วิธีนำขึ้น GitHub Repository และเชื่อมต่อ Turso Database</h3>
+
+            <!-- Step 1: Turso CLI -->
+            <div class="rounded-xl border border-slate-200 overflow-hidden">
+              <div class="bg-slate-100 px-4 py-2.5 flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">1. สร้างฐานข้อมูล Turso และสร้าง Auth Token (Turso CLI)</span>
+                <button type="button" onclick="copyCodeBlock('codeTursoCli')" class="text-xs font-semibold text-emerald-700 hover:text-emerald-900 bg-white px-2.5 py-1 rounded-lg border border-slate-200">คัดลอก</button>
+              </div>
+              <pre id="codeTursoCli" class="bg-slate-900 text-emerald-300 p-4 text-xs sm:text-sm font-mono overflow-x-auto leading-relaxed"># 1. ติดตั้ง Turso CLI และเข้าสู่ระบบ
+turso auth login
+
+# 2. สร้างฐานข้อมูลชื่อ ecopicos
+turso db create ecopicos
+
+# 3. ดู URL ของฐานข้อมูล (libsql://ecopicos-xxxx.turso.io)
+turso db show ecopicos --url
+
+# 4. สร้าง Auth Token สำหรับเชื่อมต่อจากเว็บแอป
+turso db tokens create ecopicos</pre>
+            </div>
+
+            <!-- Step 2: SQL Table Schema -->
+            <div class="rounded-xl border border-slate-200 overflow-hidden">
+              <div class="bg-slate-100 px-4 py-2.5 flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">2. โครงสร้างตารางฐานข้อมูล SQLite / Turso (ระบบสร้างให้อัตโนมัติเมื่อกดเชื่อมต่อ)</span>
+                <button type="button" onclick="copyCodeBlock('codeSqlSchema')" class="text-xs font-semibold text-emerald-700 hover:text-emerald-900 bg-white px-2.5 py-1 rounded-lg border border-slate-200">คัดลอก</button>
+              </div>
+              <pre id="codeSqlSchema" class="bg-slate-900 text-sky-300 p-4 text-xs sm:text-sm font-mono overflow-x-auto leading-relaxed">CREATE TABLE IF NOT EXISTS animal_observations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  species_th TEXT NOT NULL,
+  species_en TEXT NOT NULL,
+  scientific_name TEXT NOT NULL,
+  taxonomy_class TEXT NOT NULL,
+  characteristics TEXT NOT NULL,
+  behavior TEXT NOT NULL,
+  location TEXT DEFAULT '',
+  observer TEXT DEFAULT '',
+  confidence INTEGER DEFAULT 90,
+  image_data TEXT NOT NULL,
+  created_at TEXT DEFAULT (datetime('now'))
+);</pre>
+            </div>
+
+            <!-- Step 3: Push to GitHub Pages -->
+            <div class="rounded-xl border border-slate-200 overflow-hidden">
+              <div class="bg-slate-100 px-4 py-2.5 flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">3. อัปโหลดไฟล์ index.html ขึ้น GitHub Repository และเปิด GitHub Pages</span>
+                <button type="button" onclick="copyCodeBlock('codeGithubDeploy')" class="text-xs font-semibold text-emerald-700 hover:text-emerald-900 bg-white px-2.5 py-1 rounded-lg border border-slate-200">คัดลอก</button>
+              </div>
+              <pre id="codeGithubDeploy" class="bg-slate-900 text-amber-200 p-4 text-xs sm:text-sm font-mono overflow-x-auto leading-relaxed"># สร้าง Repository ชื่อ ecopicos บน GitHub แล้วรันคำสั่งนี้:
+git init
+git add index.html
+git commit -m "Deploy Ecopicos Biology Web App with Turso DB"
+git branch -M main
+git remote add origin https://github.com/&lt;your-username&gt;/ecopicos.git
+git push -u origin main
+
+# จากนั้นไปที่ GitHub Repo &gt; Settings &gt; Pages &gt; เลือก Branch: main (/root) &gt; Save</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-white border-t border-slate-200 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div>
+        <strong class="text-slate-700">Ecopicos</strong> &mdash; แอปพลิเคชันวิเคราะห์และจัดเก็บข้อมูลสัตว์สำหรับนักศึกษาชีววิทยา
+      </div>
+      <div class="text-center sm:text-right">
+        พัฒนาโดย: นายธัญพิสิษฐ์ ศรีสุวรรณ (8) &bull; นายนราวุฒิ เลือกนารี (22) &bull; นายวุฒิพงศ์ ระลึกมูล (33)
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL: TURSO DATABASE CONFIGURATION ==================== -->
+  <div id="tursoModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-3 h-3 rounded-full bg-teal-400"></span>
+          <h3 class="font-bold text-base">เชื่อมต่อฐานข้อมูล Turso (libSQL HTTP API)</h3>
+        </div>
+        <button type="button" onclick="closeTursoModal()" class="text-slate-400 hover:text-white p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          ระบุ <strong>Turso Database URL</strong> และ <strong>Auth Token</strong> เพื่อเชื่อมต่อกับฐานข้อมูล Turso โดยตรงผ่าน <code class="text-teal-700 bg-teal-50 px-1 rounded">/v2/pipeline</code> ระบบจะสร้างตาราง <code class="font-mono text-xs">animal_observations</code> ให้อัตโนมัติ
+        </p>
+
+        <div class="space-y-3">
+          <div>
+            <label for="tursoUrlInput" class="block text-xs font-bold text-slate-700 mb-1">Turso Database URL</label>
+            <input type="text" id="tursoUrlInput" placeholder="libsql://ecopicos-yourorg.turso.io" class="w-full px-3.5 py-2.5 text-sm font-mono rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="tursoTokenInput" class="block text-xs font-bold text-slate-700 mb-1">Turso Auth Token</label>
+            <input type="password" id="tursoTokenInput" placeholder="eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9..." class="w-full px-3.5 py-2.5 text-sm font-mono rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">
+          <strong>หมายเหตุด้านความปลอดภัย:</strong> ค่า URL และ Token จะถูกบันทึกไว้ใน <code class="font-mono">localStorage</code> ของเบราว์เซอร์เครื่องนี้เท่านั้น ไม่ถูกฝังไว้ในโค้ด GitHub สาธารณะ
+        </div>
+
+        <div id="tursoTestFeedback" class="hidden rounded-xl p-3 text-xs font-medium"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <button type="button" onclick="disconnectTurso()" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors">
+            สลับกลับ Demo Mode
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeTursoModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">
+              ยกเลิก
+            </button>
+            <button type="button" id="connectTursoSubmitBtn" onclick="connectAndInitTurso()" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white shadow-sm">
+              ทดสอบและเชื่อมต่อ Turso
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SPECIMEN DETAIL VIEW ==================== -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div class="sticky top-0 bg-white/95 backdrop-blur px-6 py-4 border-b border-slate-200 flex items-center justify-between z-10">
+        <div>
+          <h3 id="detailTitle" class="text-lg font-extrabold text-slate-900">รายละเอียดสัตว์</h3>
+          <p id="detailSci" class="text-xs italic text-emerald-700 font-semibold"></p>
+        </div>
+        <button type="button" onclick="closeDetailModal()" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="detailBody" class="p-6 space-y-5">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DELETE CONFIRMATION (NO NATIVE confirm()) ==================== -->
+  <div id="confirmDeleteModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+          </svg>
+        </div>
+        <div>
+          <h4 class="font-bold text-slate-900">ยืนยันการลบข้อมูล</h4>
+          <p class="text-xs text-slate-500">ต้องการลบข้อมูลสัตว์รายการนี้ออกจากฐานข้อมูลหรือไม่?</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">ยกเลิก</button>
+        <button type="button" id="confirmDeleteBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white">ลบข้อมูล</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== APPLICATION LOGIC & TURSO CLIENT ==================== -->
+  <script>
+    /**
+     * =========================================================================
+     * ECOPICOS — BIOLOGY ANIMAL DATABASE APPLICATION
+     * Architecture:
+     *  1. Built-in Zoological Reference Catalog (Thai + Scientific Taxonomy)
+     *  2. Clean Vector Specimen Generator (SVG Data Objects for Sample Testing)
+     *  3. Client-Side Image Inspector (Canvas RGB/Luminance & Feature Heuristics)
+     *  4. Turso (libSQL) HTTP v2 Pipeline Driver (/v2/pipeline) + LocalStorage Fallback
+     * =========================================================================
+     */
+
+    // ---------- 1. BUILT-IN ZOOLOGICAL SPECIES CATALOG ----------
+    const SPECIES_CATALOG = [
+      {
+        key: 'hornbill',
+        species_th: 'นกเงือกกรามช้าง (นกกก)',
+        species_en: 'Great Hornbill',
+        scientific_name: 'Buceros bicornis',
+        taxonomy_class: 'Aves (นก)',
+        keywords: ['bird', 'hornbill', 'นก', 'เงือก', 'yellow', 'black'],
+        hueTarget: [35, 65],
+        characteristics: 'ลำตัวขนาดใหญ่สีดำสลับขาว มีจะงอยปากขนาดใหญ่สีเหลืองอมส้มพร้อมโหนก (Casque) ด้านบนรูปสี่เหลี่ยม ปีกกว้างเวลาบินจะเกิดเสียงลมกระพือชัดเจน',
+        behavior: 'หากินผลไม้ป่าสุกโดยเฉพาะลูกไทรและสัตว์ขนาดเล็ก อาศัยบนเรือนยอดป่าดิบชื้น มีพฤติกรรมจับคู่แบบผัวเดียวเมียเดียว (Monogamous) และตัวเมียจะปิดปากโพรงรังด้วยมูลและเศษไม้ช่วงฟักไข่',
+        defaultLocation: 'อุทยานแห่งชาติเขาใหญ่ จ.นครราชสีมา',
+        accentColor: '#d97706',
+        bgFrom: '#fef3c7',
+        bgTo: '#fde68a',
+        svgIcon: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="150" fill="#fef3c7"/><circle cx="155" cy="35" r="22" fill="#fcd34d" opacity="0.6"/><path d="M40 120 Q85 95 160 122" stroke="#78350f" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="95" cy="82" rx="28" ry="34" fill="#1e293b"/><ellipse cx="95" cy="70" rx="16" ry="18" fill="#f8fafc"/><circle cx="102" cy="48" r="14" fill="#1e293b"/><path d="M112 42 Q152 38 164 56 Q135 58 112 54 Z" fill="#f59e0b"/><path d="M114 36 Q136 28 148 40 L114 44 Z" fill="#ea580c"/><circle cx="106" cy="46" r="2.8" fill="#ef4444"/><path d="M72 95 L50 132 L78 122 Z" fill="#0f172a"/><path d="M58 118 L73 114" stroke="#f8fafc" stroke-width="5"/></svg>`
+      },
+      {
+        key: 'elephant',
+        species_th: 'ช้างเอเชีย',
+        species_en: 'Asian Elephant',
+        scientific_name: 'Elephas maximus',
+        taxonomy_class: 'Mammalia (สัตว์เลี้ยงลูกด้วยนม)',
+        keywords: ['elephant', 'ช้าง', 'mammal', 'gray', 'grey'],
+        hueTarget: [180, 260],
+        characteristics: 'สัตว์เลี้ยงลูกด้วยนมบนบกที่มีขนาดใหญ่ที่สุดในเอเชีย ผิวหนังหนาสีเทาเข้ม หลังโค้งนูน ใบหูขนาดเล็กกว่าช้างแอฟริกา ปลายงวงมีติ่งรับสัมผัส 1 ติ่ง',
+        behavior: 'เป็นสัตว์สังคมอยู่รวมกันเป็นโขลงนำโดยแม่แปรก กินพืชเป็นอาหารหลัก (Herbivore) วันละ 150-200 กก. ชอบลงเล่นน้ำและพอกโคลนเพื่อระบายความร้อนและป้องกันแมลง',
+        defaultLocation: 'เขตรักษาพันธุ์สัตว์ป่าห้วยขาแข้ง จ.อุทัยธานี',
+        accentColor: '#475569',
+        bgFrom: '#e2e8f0',
+        bgTo: '#cbd5e1',
+        svgIcon: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="150" fill="#e2e8f0"/><rect y="112" width="200" height="38" fill="#86efac" opacity="0.6"/><ellipse cx="95" cy="84" rx="44" ry="30" fill="#64748b"/><circle cx="136" cy="70" r="20" fill="#64748b"/><ellipse cx="122" cy="72" rx="12" ry="18" fill="#475569"/><path d="M150 76 Q168 92 158 112 Q152 115 150 107 Q156 94 143 84 Z" fill="#64748b"/><path d="M144 82 Q156 92 162 86" stroke="#f8fafc" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="64" y="102" width="13" height="26" rx="5" fill="#475569"/><rect x="86" y="104" width="13" height="24" rx="5" fill="#64748b"/><rect x="112" y="102" width="13" height="26" rx="5" fill="#475569"/><circle cx="142" cy="66" r="2.5" fill="#0f172a"/></svg>`
+      },
+      {
+        key: 'frog',
+        species_th: 'กบภูเขา (กบทูด)',
+        species_en: "Blyth's River Frog",
+        scientific_name: 'Limnonectes blythii',
+        taxonomy_class: 'Amphibia (สัตว์สะเทินน้ำสะเทินบก)',
+        keywords: ['frog', 'กบ', 'amphibian', 'green', 'brown'],
+        hueTarget: [70, 165],
+        characteristics: 'กบขนาดใหญ่ ลำตัวยาว 10-18 ซม. ผิวหนังสีน้ำตาลอมเขียวหรือเทา ค่อนข้างเรียบ ขาหลังแข็งแรงมีพังผืดเต็มนิ้วสำหรับว่ายน้ำและกระโดดไกล',
+        behavior: 'หากินเวลากลางคืน (Nocturnal) อาศัยตามลำธารน้ำไหลสะอาดในป่าดิบ กินแมลง ปูน้ำจืด และสัตว์ไม่มีกระดูกสันหลังขนาดเล็ก ตัวผู้จะดูแลหลุมวางไข่บริเวณกรวดทรายริมลำธาร',
+        defaultLocation: 'น้ำตกพลิ้ว จ.จันทบุรี',
+        accentColor: '#15803d',
+        bgFrom: '#dcfce7',
+        bgTo: '#bbf7d0',
+        svgIcon: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="150" fill="#dcfce7"/><ellipse cx="100" cy="122" rx="68" ry="14" fill="#38bdf8" opacity="0.35"/><ellipse cx="100" cy="92" rx="38" ry="24" fill="#15803d"/><ellipse cx="100" cy="98" rx="28" ry="14" fill="#86efac" opacity="0.5"/><circle cx="84" cy="68" r="9" fill="#166534"/><circle cx="116" cy="68" r="9" fill="#166534"/><circle cx="84" cy="67" r="4.5" fill="#fef08a"/><circle cx="116" cy="67" r="4.5" fill="#fef08a"/><circle cx="84" cy="67" r="2" fill="#0f172a"/><circle cx="116" cy="67" r="2" fill="#0f172a"/><path d="M62 100 Q46 112 66 118" stroke="#166534" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M138 100 Q154 112 134 118" stroke="#166534" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M84 86 Q100 94 116 86" stroke="#052e16" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`
+      },
+      {
+        key: 'gecko',
+        species_th: 'ตุ๊กแกบ้าน',
+        species_en: 'Tokay Gecko',
+        scientific_name: 'Gekko gecko',
+        taxonomy_class: 'Reptilia (สัตว์เลื้อยคลาน)',
+        keywords: ['gecko', 'lizard', 'ตุ๊กแก', 'จิ้งจก', 'reptile', 'blue', 'orange'],
+        hueTarget: [190, 235],
+        characteristics: 'ผิวหนังสีเทาอมฟ้า มีจุดประสีส้มแดงและขาวกระจายทั่วลำตัว หัวขนาดใหญ่ ดวงตาโตสีทองไม่มีเปลือกตา ปลายนิ้วมีแผ่นยึดเกาะ (Lamellae) ช่วยไต่ผนังแนวตั้งได้',
+        behavior: 'ออกหากินตอนกลางคืน ล่าแมลง แมงมุม และสัตว์ขนาดเล็ก มีนิสัยหวงถิ่นและส่งเสียงร้อง "ตุ๊ก-แก" ดังชัดเจนเพื่อประกาศอาณาเขตและดึงดูดคู่ผสมพันธุ์',
+        defaultLocation: 'อาคารปฏิบัติการชีววิทยา มหาวิทยาลัย',
+        accentColor: '#0284c7',
+        bgFrom: '#e0f2fe',
+        bgTo: '#bae6fd',
+        svgIcon: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="150" fill="#e0f2fe"/><path d="M50 112 Q82 94 112 72 Q128 60 142 52" stroke="#0284c7" stroke-width="20" fill="none" stroke-linecap="round"/><path d="M50 112 Q32 124 22 118" stroke="#0369a1" stroke-width="10" fill="none" stroke-linecap="round"/><ellipse cx="144" cy="48" rx="16" ry="12" transform="rotate(-30 144 48)" fill="#0284c7"/><circle cx="148" cy="42" r="4" fill="#facc15"/><circle cx="148" cy="42" r="1.5" fill="#0f172a"/><circle cx="95" cy="84" r="3" fill="#f97316"/><circle cx="112" cy="70" r="3.2" fill="#f97316"/><circle cx="80" cy="95" r="2.8" fill="#f97316"/><circle cx="126" cy="60" r="2.5" fill="#fb923c"/><circle cx="104" cy="77" r="2.2" fill="#f8fafc"/><path d="M88 78 L78 62 M116 80 L132 90 M68 94 L56 80 M92 100 L104 114" stroke="#0369a1" stroke-width="5" stroke-linecap="round"/></svg>`
+      },
+      {
+        key: 'butterfly',
+        species_th: 'ผีเสื้อถุงทองธรรมดา',
+        species_en: 'Common Birdwing',
+        scientific_name: 'Troides helena',
+        taxonomy_class: 'Insecta (แมลง)',
+        keywords: ['butterfly', 'ผีเสื้อ', 'insect', 'แมลง', 'gold', 'yellow'],
+        hueTarget: [40, 62],
+        characteristics: 'ผีเสื้อขนาดใหญ่ ปีกกว้าง 13-17 ซม. ปีกคู่หน้าสีดำกำมะหยี่มีลายเส้นสีขาวจาง ปีกคู่หลังสีเหลืองทองสดใสตัดกับขอบสีดำ เป็นสัตว์ป่าคุ้มครองของไทย',
+        behavior: 'หากินในเวลากลางวัน (Diurnal) บินร่อนสูงเหนือเรือนยอดไม้และลงดูดน้ำหวานจากดอกไม้ป่า ตัวหนอนกินพืชวงศ์กระเช้าสีดา (Aristolochiaceae) เพื่อสะสมสารป้องกันผู้ล่า',
+        defaultLocation: 'อุทยานแห่งชาติแก่งกระจาน จ.เพชรบุรี',
+        accentColor: '#eab308',
+        bgFrom: '#fefce8',
+        bgTo: '#fef08a',
+        svgIcon: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="150" fill="#fefce8"/><path d="M100 72 C62 32 28 44 42 80 C54 92 84 86 100 78 Z" fill="#1e293b"/><path d="M100 72 C138 32 172 44 158 80 C146 92 116 86 100 78 Z" fill="#1e293b"/><path d="M100 80 C68 82 52 114 74 124 C90 128 96 104 100 88 Z" fill="#facc15" stroke="#1e293b" stroke-width="3"/><path d="M100 80 C132 82 148 114 126 124 C110 128 104 104 100 88 Z" fill="#facc15" stroke="#1e293b" stroke-width="3"/><ellipse cx="100" cy="82" rx="4.5" ry="22" fill="#0f172a"/><path d="M98 60 Q90 46 84 44 M102 60 Q110 46 116 44" stroke="#0f172a" stroke-width="2" fill="none"/></svg>`
+      },
+      {
+        key: 'gibbon',
+        species_th: 'ชะนีมือขาว',
+        species_en: 'Lar Gibbon',
+        scientific_name: 'Hylobates lar',
+        taxonomy_class: 'Mammalia (สัตว์เลี้ยงลูกด้วยนม)',
+        keywords: ['gibbon', 'monkey', 'ชะนี', 'ลิง', 'primate', 'brown'],
+        hueTarget: [15, 40],
+        characteristics: 'ไพรเมตขนาดกลาง ไม่มีหาง แขนยาวมากเมื่อเทียบกับลำตัว ขนสีน้ำตาลอ่อนหรือสีดำ มีวงขนสีขาวรอบใบหน้าและขนสีขาวบริเวณหลังมือและหลังเท้าอย่างชัดเจน',
+        behavior: 'อาศัยบนเรือนยอดไม้สูงตลอดชีวิต เคลื่อนที่ด้วยการโหนกิ่งไม้สลับแขน (Brachiation) อยู่เป็นครอบครัวขนาดเล็ก ส่งเสียงร้อง "ผัว-ผัว" ประสานเสียงยามเช้าเพื่อประกาศอาณาเขต',
+        defaultLocation: 'อุทยานแห่งชาติเขาสก จ.สุราษฎร์ธานี',
+        accentColor: '#92400e',
+        bgFrom: '#ffedd5',
+        bgTo: '#fed7aa',
+        svgIcon: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="150" fill="#ffedd5"/><path d="M20 38 Q100 22 180 42" stroke="#78350f" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M88 76 L62 34 M112 76 L138 35" stroke="#92400e" stroke-width="10" stroke-linecap="round"/><circle cx="62" cy="34" r="6" fill="#f8fafc"/><circle cx="138" cy="35" r="6" fill="#f8fafc"/><ellipse cx="100" cy="96" rx="22" ry="26" fill="#92400e"/><circle cx="100" cy="64" r="17" fill="#f8fafc"/><circle cx="100" cy="65" r="12" fill="#451a03"/><circle cx="95" cy="62" r="2" fill="#f8fafc"/><circle cx="105" cy="62" r="2" fill="#f8fafc"/><path d="M90 118 L84 134 M110 118 L116 134" stroke="#92400e" stroke-width="8" stroke-linecap="round"/></svg>`
+      }
+    ];
+
+    // ---------- 2. APPLICATION STATE ----------
+    const STORAGE_KEYS = {
+      TURSO_CONFIG: 'ecopicos_turso_config_v1',
+      LOCAL_DB: 'ecopicos_local_records_v1'
+    };
+
+    const state = {
+      tursoUrl: '',
+      tursoToken: '',
+      isTursoConnected: false,
+      records: [],
+      currentImage: {
+        dataUrl: '',
+        name: '',
+        sizeBytes: 0,
+        width: 0,
+        height: 0,
+        swatches: [],
+        luminance: 0,
+        sampleKey: null
+      },
+      lastAnalysis: null,
+      pendingDeleteId: null,
+      queryLogs: []
+    };
+
+    // Helper: Convert inline SVG string into safe Data URL at runtime for sample rendering
+    function svgToDataUri(svgString) {
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString);
+    }
+
+    // ---------- 3. TURSO (libSQL) HTTP v2 PIPELINE CLIENT ----------
+    /**
+     * Converts libsql:// or https:// Turso URL into the HTTP v2 pipeline endpoint.
+     */
+    function normalizeTursoEndpoint(rawUrl) {
+      let clean = (rawUrl || '').trim().replace(/\/+$/, '');
+      if (clean.startsWith('libsql://')) {
+        clean = 'https://' + clean.slice('libsql://'.length);
+      } else if (!clean.startsWith('http://') && !clean.startsWith('https://')) {
+        clean = 'https://' + clean;
+      }
+      if (!clean.endsWith('/v2/pipeline')) {
+        clean += '/v2/pipeline';
+      }
+      return clean;
+    }
+
+    /**
+     * Encodes JS values into Turso Hrana v2 typed arguments.
+     */
+    function encodeTursoArgs(args = []) {
+      return args.map((val) => {
+        if (val === null || val === undefined) {
+          return { type: 'null' };
+        }
+        if (typeof val === 'number') {
+          if (Number.isInteger(val)) {
+            return { type: 'integer', value: String(val) };
+          }
+          return { type: 'float', value: val };
+        }
+        return { type: 'text', value: String(val) };
+      });
+    }
+
+    /**
+     * Executes a SQL statement against Turso HTTP v2 Pipeline API.
+     */
+    async function executeTursoSQL(sql, args = [], overrideUrl = null, overrideToken = null) {
+      const url = normalizeTursoEndpoint(overrideUrl || state.tursoUrl);
+      const token = (overrideToken !== null ? overrideToken : state.tursoToken).trim();
+
+      const startTime = performance.now();
+      const shortSql = sql.replace(/\s+/g, ' ').trim();
+
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            requests: [
+              {
+                type: 'execute',
+                stmt: {
+                  sql: sql,
+                  args: encodeTursoArgs(args)
+                }
+              },
+              { type: 'close' }
+            ]
+          })
+        });
+
+        if (!response.ok) {
+          const errText = await response.text();
+          throw new Error(`HTTP ${response.status}: ${errText || response.statusText}`);
+        }
+
+        const payload = await response.json();
+        const firstResult = payload.results && payload.results[0];
+        if (!firstResult || firstResult.type === 'error') {
+          const msg = firstResult?.error?.message || 'Unknown Turso SQL error';
+          throw new Error(msg);
+        }
+
+        const resultObj = firstResult.response.result;
+        const cols = (resultObj.cols || []).map((c) => c.name);
+        const rows = (resultObj.rows || []).map((row) => {
+          const obj = {};
+          cols.forEach((colName, idx) => {
+            const cell = row[idx];
+            if (!cell || cell.type === 'null') {
+              obj[colName] = null;
+            } else if (cell.type === 'integer') {
+              obj[colName] = parseInt(cell.value, 10);
+            } else if (cell.type === 'float') {
+              obj[colName] = parseFloat(cell.value);
+            } else {
+              obj[colName] = cell.value;
+            }
+          });
+          return obj;
+        });
+
+        const ms = Math.round(performance.now() - startTime);
+        addQueryLog('TURSO', `${shortSql.slice(0, 95)}${shortSql.length > 95 ? '...' : ''}`, `OK (${rows.length} rows, ${ms}ms)`);
+        return { rows, affectedRows: resultObj.affected_row_count || 0 };
+      } catch (err) {
+        addQueryLog('ERROR', shortSql.slice(0, 80), err.message);
+        throw err;
+      }
+    }
+
+    /**
+     * Creates the required table in Turso if it does not exist yet.
+     */
+    async function ensureTursoSchema(overrideUrl = null, overrideToken = null) {
+      const ddl = `
+        CREATE TABLE IF NOT EXISTS animal_observations (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          species_th TEXT NOT NULL,
+          species_en TEXT NOT NULL,
+          scientific_name TEXT NOT NULL,
+          taxonomy_class TEXT NOT NULL,
+          characteristics TEXT NOT NULL,
+          behavior TEXT NOT NULL,
+          location TEXT DEFAULT '',
+          observer TEXT DEFAULT '',
+          confidence INTEGER DEFAULT 90,
+          image_data TEXT NOT NULL,
+          created_at TEXT DEFAULT (datetime('now'))
+        )
+      `;
+      await executeTursoSQL(ddl, [], overrideUrl, overrideToken);
+    }
+
+    // ---------- 4. INITIALIZATION & SEED DATA ----------
+    function createInitialDemoRecords() {
+      const now = Date.now();
+      return SPECIES_CATALOG.slice(0, 4).map((sp, idx) => ({
+        id: 1001 + idx,
+        species_th: sp.species_th,
+        species_en: sp.species_en,
+        scientific_name: sp.scientific_name,
+        taxonomy_class: sp.taxonomy_class,
+        characteristics: sp.characteristics,
+        behavior: sp.behavior,
+        location: sp.defaultLocation,
+        observer: idx === 0 ? 'นายธัญพิสิษฐ์ ศรีสุวรรณ (8)' : idx === 1 ? 'นายนราวุฒิ เลือกนารี (22)' : 'นายวุฒิพงศ์ ระลึกมูล (33)',
+        confidence: 96 - idx * 2,
+        image_data: svgToDataUri(sp.svgIcon),
+        created_at: new Date(now - idx * 3600000 * 6).toISOString().replace('T', ' ').slice(0, 19)
+      }));
+    }
+
+    function loadLocalRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.LOCAL_DB);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {
+        console.warn('Local storage read failed:', e);
+      }
+      const seeded = createInitialDemoRecords();
+      saveLocalRecords(seeded);
+      return seeded;
+    }
+
+    function saveLocalRecords(records) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.LOCAL_DB, JSON.stringify(records));
+      } catch (e) {
+        showToast('พื้นที่จัดเก็บ LocalStorage เต็ม กรุณาเชื่อมต่อ Turso หรือลบบางรายการ', 'error');
+      }
+    }
+
+    async function initApp() {
+      // Populate sample test buttons & species override dropdown
+      renderSampleButtons();
+      populateSpeciesDropdown();
+      setupDropZoneEvents();
+
+      // Restore saved Turso credentials if available
+      try {
+        const savedCfg = localStorage.getItem(STORAGE_KEYS.TURSO_CONFIG);
+        if (savedCfg) {
+          const cfg = JSON.parse(savedCfg);
+          if (cfg.url && cfg.token) {
+            state.tursoUrl = cfg.url;
+            state.tursoToken = cfg.token;
+            document.getElementById('tursoUrlInput').value = cfg.url;
+            document.getElementById('tursoTokenInput').value = cfg.token;
+            await ensureTursoSchema();
+            state.isTursoConnected = true;
+            updateConnectionBadge();
+            await refreshDatabaseRecords();
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('Auto-connect Turso failed, falling back to Demo Mode:', err);
+        state.isTursoConnected = false;
+      }
+
+      // Default: Demo Mode with pre-seeded Thai wildlife specimens
+      updateConnectionBadge();
+      state.records = loadLocalRecords();
+      addQueryLog('LOCAL', 'SELECT * FROM animal_observations ORDER BY created_at DESC', `Loaded ${state.records.length} demo specimens`);
+      renderDatabaseGrid();
+      updateRecordCountUI();
+    }
+
+    // ---------- 5. NAVIGATION & UI HELPERS ----------
+    function switchTab(tabName) {
+      ['analyze', 'database', 'repo'].forEach((id) => {
+        const el = document.getElementById(`tab-${id}`);
+        if (el) el.classList.toggle('hidden', id !== tabName);
+      });
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm'
+          : 'tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 hover:text-slate-900';
+      });
+
+      if (tabName === 'database') {
+        renderDatabaseGrid();
+      }
+    }
+
+    function setWorkflowStep(stepNum) {
+      [1, 2, 3].forEach((n) => {
+        const el = document.getElementById(`stepBadge${n}`);
+        if (!el) return;
+        if (n <= stepNum) {
+          el.className = 'rounded-xl bg-white/25 border border-white/40 p-3 text-center transition-all shadow-sm';
+        } else {
+          el.className = 'rounded-xl bg-white/10 border border-white/15 p-3 text-center transition-all opacity-70';
+        }
+      });
+    }
+
+    function updateConnectionBadge() {
+      const btn = document.getElementById('tursoStatusBtn');
+      const dot = document.getElementById('tursoStatusDot');
+      const label = document.getElementById('tursoStatusLabel');
+      const saveTarget = document.getElementById('saveTargetLabel');
+
+      if (state.isTursoConnected) {
+        btn.className = 'inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100 transition-colors shadow-sm';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-teal-500';
+        label.textContent = 'Turso Connected';
+        if (saveTarget) saveTarget.textContent = `Turso Edge DB (${state.tursoUrl.replace(/^https?:\/\/|^libsql:\/\//, '').split('/')[0]})`;
+      } else {
+        btn.className = 'inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 transition-colors shadow-sm';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse';
+        label.textContent = 'Demo Mode (Local)';
+        if (saveTarget) saveTarget.textContent = 'Local Demo Storage (ตั้งค่า Turso เพื่อซิงก์คลาวด์)';
+      }
+    }
+
+    function updateRecordCountUI() {
+      const el = document.getElementById('navRecordCount');
+      if (el) el.textContent = String(state.records.length);
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const palette = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'info'
+          ? 'bg-slate-800 text-white'
+          : 'bg-emerald-700 text-white';
+
+      toast.className = `pointer-events-auto rounded-xl px-4 py-3 text-xs sm:text-sm font-medium shadow-lg flex items-center justify-between gap-3 transition-all ${palette}`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function addQueryLog(source, query, resultText) {
+      const ts = new Date().toLocaleTimeString('th-TH', { hour12: false });
+      state.queryLogs.unshift({ ts, source, query, resultText });
+      if (state.queryLogs.length > 30) state.queryLogs.pop();
+      renderQueryLog();
+    }
+
+    function renderQueryLog() {
+      const el = document.getElementById('sqlLogContainer');
+      if (!el) return;
+      if (!state.queryLogs.length) {
+        el.innerHTML = '<div class="text-slate-500">ยังไม่มีประวัติคำสั่ง SQL</div>';
+        return;
+      }
+      el.innerHTML = state.queryLogs.map((item) => {
+        const badgeClass = item.source === 'TURSO'
+          ? 'text-teal-300'
+          : item.source === 'ERROR'
+            ? 'text-rose-400'
+            : 'text-amber-300';
+        return `<div class="border-b border-slate-800 pb-1.5">
+          <span class="text-slate-500">[${item.ts}]</span>
+          <span class="font-bold ${badgeClass}">[${item.source}]</span>
+          <span class="text-slate-200">${escapeHtml(item.query)}</span>
+          <span class="text-emerald-400 ml-1">&rarr; ${escapeHtml(item.resultText)}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function clearQueryLog() {
+      state.queryLogs = [];
+      renderQueryLog();
+    }
+
+    // ---------- 6. STEP 1: IMAGE UPLOAD & SAMPLE SELECTION ----------
+    function renderSampleButtons() {
+      const grid = document.getElementById('sampleButtonsGrid');
+      grid.innerHTML = SPECIES_CATALOG.map((sp) => `
+        <button type="button" onclick="loadSampleSpecimen('${sp.key}')" class="group flex flex-col items-center p-2 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 transition-all text-center">
+          <div class="w-full aspect-[4/3] rounded-lg overflow-hidden border border-slate-100 mb-1.5 bg-slate-50">
+            <img src="${svgToDataUri(sp.svgIcon)}" alt="${escapeHtml(sp.species_th)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+          </div>
+          <span class="text-[11px] font-semibold text-slate-700 truncate w-full">${escapeHtml(sp.species_th.split(' ')[0])}</span>
+        </button>
+      `).join('');
+    }
+
+    function populateSpeciesDropdown() {
+      const select = document.getElementById('speciesOverrideSelect');
+      select.innerHTML = SPECIES_CATALOG.map((sp) => `
+        <option value="${sp.key}">${escapeHtml(sp.species_th)} (${escapeHtml(sp.scientific_name)})</option>
+      `).join('');
+    }
+
+    function setupDropZoneEvents() {
+      const dz = document.getElementById('dropZone');
+      const fileInput = document.getElementById('animalFileInput');
+
+      dz.addEventListener('click', () => fileInput.click());
+
+      ['dragenter', 'dragover'].forEach((evt) => {
+        dz.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dz.classList.add('border-emerald-500', 'bg-emerald-50/60');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach((evt) => {
+        dz.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dz.classList.remove('border-emerald-500', 'bg-emerald-50/60');
+        });
+      });
+
+      dz.addEventListener('drop', (e) => {
+        const files = e.dataTransfer?.files;
+        if (files && files[0]) {
+          processUploadedFile(files[0]);
+        }
+      });
+    }
+
+    function handleFileSelect(event) {
+      const file = event.target.files?.[0];
+      if (file) processUploadedFile(file);
+    }
+
+    /**
+     * Reads an uploaded photo, compresses it onto an offscreen canvas (max 520px)
+     * so it fits cleanly inside Turso SQLite TEXT storage without huge payloads.
+     */
+    function processUploadedFile(file) {
+      if (!file.type.startsWith('image/')) {
+        showToast('กรุณาเลือกไฟล์รูปภาพเท่านั้น (JPG, PNG, WebP)', 'error');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 520;
+          let w = img.naturalWidth || 400;
+          let h = img.naturalHeight || 300;
+          if (w > maxDim || h > maxDim) {
+            const ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          const metrics = extractImageColorMetrics(ctx, w, h);
+
+          state.currentImage = {
+            dataUrl: compressedDataUrl,
+            name: file.name,
+            sizeBytes: Math.round((compressedDataUrl.length * 3) / 4),
+            width: w,
+            height: h,
+            swatches: metrics.swatches,
+            luminance: metrics.luminance,
+            avgHue: metrics.avgHue,
+            sampleKey: null
+          };
+
+          showImagePreview();
+          showToast('นำเข้าภาพสัตว์เรียบร้อย กดปุ่มวิเคราะห์เพื่อดำเนินการต่อ', 'info');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function loadSampleSpecimen(key) {
+      const sp = SPECIES_CATALOG.find((item) => item.key === key);
+      if (!sp) return;
+
+      const dataUri = svgToDataUri(sp.svgIcon);
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 400;
+        canvas.height = 300;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, 400, 300);
+        const metrics = extractImageColorMetrics(ctx, 400, 300);
+
+        state.currentImage = {
+          dataUrl: dataUri,
+          name: `${sp.key}_field_sample.svg`,
+          sizeBytes: sp.svgIcon.length,
+          width: 400,
+          height: 300,
+          swatches: metrics.swatches,
+          luminance: metrics.luminance,
+          avgHue: metrics.avgHue,
+          sampleKey: sp.key
+        };
+
+        document.getElementById('fieldLocation').value = sp.defaultLocation;
+        showImagePreview();
+      };
+      img.src = dataUri;
+    }
+
+    function showImagePreview() {
+      document.getElementById('uploadPlaceholder').classList.add('hidden');
+      document.getElementById('previewContainer').classList.remove('hidden');
+      document.getElementById('previewImg').src = state.currentImage.dataUrl;
+      document.getElementById('fileMetaName').textContent = state.currentImage.name;
+      document.getElementById('fileMetaSize').textContent = `${Math.max(1, Math.round(state.currentImage.sizeBytes / 1024))} KB`;
+      document.getElementById('analyzeBtn').disabled = false;
+      setWorkflowStep(1);
+    }
+
+    function resetAnalyzer() {
+      state.currentImage = { dataUrl: '', name: '', sizeBytes: 0, width: 0, height: 0, swatches: [], luminance: 0, sampleKey: null };
+      state.lastAnalysis = null;
+      document.getElementById('animalFileInput').value = '';
+      document.getElementById('uploadPlaceholder').classList.remove('hidden');
+      document.getElementById('previewContainer').classList.add('hidden');
+      document.getElementById('resultContent').classList.add('hidden');
+      document.getElementById('resultEmptyState').classList.remove('hidden');
+      document.getElementById('analyzeBtn').disabled = true;
+      setWorkflowStep(1);
+    }
+
+    // ---------- 7. STEP 2: PIXEL TELEMETRY & SPECIES CLASSIFICATION ----------
+    function rgbToHsl(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0;
+      const l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+          case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+          case g: h = (b - r) / d + 2; break;
+          case b: h = (r - g) / d + 4; break;
+        }
+        h *= 60;
+      }
+      return { h, s, l };
+    }
+
+    function extractImageColorMetrics(ctx, width, height) {
+      const imgData = ctx.getImageData(0, 0, width, height).data;
+      const buckets = {};
+      let lumSum = 0;
+      let hueSin = 0, hueCos = 0, satCount = 0;
+      const step = Math.max(4, Math.floor((imgData.length / 4) / 800)) * 4;
+
+      for (let i = 0; i < imgData.length; i += step) {
+        const r = imgData[i], g = imgData[i + 1], b = imgData[i + 2];
+        lumSum += (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+
+        const qr = Math.round(r / 32) * 32;
+        const qg = Math.round(g / 32) * 32;
+        const qb = Math.round(b / 32) * 32;
+        const hex = `#${[qr, qg, qb].map((v) => Math.min(255, v).toString(16).padStart(2, '0')).join('')}`;
+        buckets[hex] = (buckets[hex] || 0) + 1;
+
+        const hsl = rgbToHsl(r, g, b);
+        if (hsl.s > 0.2) {
+          const rad = (hsl.h * Math.PI) / 180;
+          hueSin += Math.sin(rad);
+          hueCos += Math.cos(rad);
+          satCount++;
+        }
+      }
+
+      const samples = Math.max(1, Math.floor(imgData.length / step));
+      const sortedSwatches = Object.entries(buckets)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5)
+        .map((entry) => entry[0]);
+
+      let avgHue = 120;
+      if (satCount > 0) {
+        avgHue = (Math.atan2(hueSin / satCount, hueCos / satCount) * 180) / Math.PI;
+        if (avgHue < 0) avgHue += 360;
+      }
+
+      return {
+        swatches: sortedSwatches.length ? sortedSwatches : ['#10b981', '#0f172a', '#cbd5e1'],
+        luminance: Math.round((lumSum / samples) * 100),
+        avgHue: Math.round(avgHue)
+      };
+    }
+
+    /**
+     * Classifies the image using:
+     *  1) Exact sample key if loaded from field samples
+     *  2) Filename taxonomic keyword match (e.g., "gecko.jpg", "frog_01.png")
+     *  3) Dominant color/hue & luminance similarity matching against catalog
+     */
+    function classifySpecimen(imgState) {
+      if (imgState.sampleKey) {
+        const exact = SPECIES_CATALOG.find((s) => s.key === imgState.sampleKey);
+        return { species: exact, confidence: 97 };
+      }
+
+      const lowerName = (imgState.name || '').toLowerCase();
+      for (const sp of SPECIES_CATALOG) {
+        if (sp.keywords.some((kw) => lowerName.includes(kw))) {
+          return { species: sp, confidence: 93 };
+        }
+      }
+
+      // Color-profile heuristic match for arbitrary uploaded photos
+      let bestMatch = SPECIES_CATALOG[0];
+      let bestScore = -1;
+      for (const sp of SPECIES_CATALOG) {
+        const [minH, maxH] = sp.hueTarget;
+        const center = (minH + maxH) / 2;
+        const dist = Math.min(Math.abs(imgState.avgHue - center), 360 - Math.abs(imgState.avgHue - center));
+        const score = Math.max(0, 100 - dist);
+        if (score > bestScore) {
+          bestScore = score;
+          bestMatch = sp;
+        }
+      }
+
+      const confidence = Math.min(91, Math.max(76, Math.round(74 + bestScore * 0.18)));
+      return { species: bestMatch, confidence };
+    }
+
+    function runImageAnalysis() {
+      if (!state.currentImage.dataUrl) {
+        showToast('กรุณาใส่ภาพสัตว์ก่อนเริ่มวิเคราะห์', 'error');
+        return;
+      }
+
+      setWorkflowStep(2);
+      const overlay = document.getElementById('scanOverlay');
+      const statusText = document.getElementById('scanStatusText');
+      const analyzeBtn = document.getElementById('analyzeBtn');
+
+      overlay.classList.remove('hidden');
+      analyzeBtn.disabled = true;
+      statusText.textContent = 'กำลังตรวจข้อมูลพิกเซลและโทนสี...';
+
+      setTimeout(() => {
+        statusText.textContent = 'กำลังเทียบเคียงลักษณะทางสัณฐานวิทยากับฐานข้อมูล...';
+      }, 450);
+
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        analyzeBtn.disabled = false;
+
+        const match = classifySpecimen(state.currentImage);
+        state.lastAnalysis = match;
+        populateResultPanel(match.species, match.confidence);
+        setWorkflowStep(3);
+        showToast(`วิเคราะห์สำเร็จ: พบ ${match.species.species_th}`, 'success');
+      }, 950);
+    }
+
+    // ---------- 8. STEP 3: DISPLAY ANALYSIS RESULTS & ALLOW EDITING ----------
+    function populateResultPanel(species, confidence) {
+      document.getElementById('resultEmptyState').classList.add('hidden');
+      document.getElementById('resultContent').classList.remove('hidden');
+
+      document.getElementById('resConfidenceBadge').textContent = `ความแม่นยำ ${confidence}%`;
+      document.getElementById('resClassBadge').textContent = species.taxonomy_class;
+      document.getElementById('resSpeciesTh').textContent = species.species_th;
+      document.getElementById('resSpeciesEn').textContent = species.species_en;
+      document.getElementById('resScientific').textContent = species.scientific_name;
+      document.getElementById('speciesOverrideSelect').value = species.key;
+
+      // Telemetry strip
+      const swatchEl = document.getElementById('colorSwatches');
+      swatchEl.innerHTML = state.currentImage.swatches.map((hex) => `
+        <span class="w-4 h-4 rounded-full border border-slate-300 shadow-inner inline-block" style="background:${hex}" title="${hex}"></span>
+      `).join('');
+      document.getElementById('telemetryDims').textContent = `${state.currentImage.width}x${state.currentImage.height} px`;
+      document.getElementById('telemetryLuminance').textContent = `Brightness: ${state.currentImage.luminance}%`;
+
+      // Editable fields (so students can refine notes before saving to Turso)
+      document.getElementById('editSpeciesTh').value = species.species_th;
+      document.getElementById('editScientific').value = species.scientific_name;
+      document.getElementById('editClass').value = species.taxonomy_class;
+      document.getElementById('editCharacteristics').value = species.characteristics;
+      document.getElementById('editBehavior').value = species.behavior;
+    }
+
+    function applySpeciesOverride(key) {
+      const sp = SPECIES_CATALOG.find((item) => item.key === key);
+      if (!sp) return;
+      state.lastAnalysis = { species: sp, confidence: 100 };
+      populateResultPanel(sp, 100);
+      showToast(`ปรับสปีชีส์อ้างอิงเป็น ${sp.species_th} แล้ว`, 'info');
+    }
+
+    // ---------- 9. DATABASE CRUD OPERATIONS (TURSO + LOCAL FALLBACK) ----------
+    async function saveCurrentObservation() {
+      if (!state.currentImage.dataUrl) {
+        showToast('ไม่พบภาพสัตว์สำหรับบันทึก', 'error');
+        return;
+      }
+
+      const species_th = document.getElementById('editSpeciesTh').value.trim();
+      const scientific_name = document.getElementById('editScientific').value.trim();
+      const taxonomy_class = document.getElementById('editClass').value;
+      const characteristics = document.getElementById('editCharacteristics').value.trim();
+      const behavior = document.getElementById('editBehavior').value.trim();
+      const location = document.getElementById('fieldLocation').value.trim() || 'ไม่ระบุสถานที่';
+      const observer = document.getElementById('observerName').value.trim() || 'นักศึกษาชีววิทยา';
+      const species_en = state.lastAnalysis?.species?.species_en || 'Observed Specimen';
+      const confidence = state.lastAnalysis?.confidence || 90;
+
+      if (!species_th || !characteristics || !behavior) {
+        showToast('กรุณากรอกข้อมูลสปีชีส์ ลักษณะ และนิสัยให้ครบถ้วน', 'error');
+        return;
+      }
+
+      const saveBtn = document.getElementById('saveDbBtn');
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<span>กำลังบันทึกข้อมูล...</span>';
+
+      try {
+        if (state.isTursoConnected) {
+          const insertSql = `
+            INSERT INTO animal_observations
+              (species_th, species_en, scientific_name, taxonomy_class, characteristics, behavior, location, observer, confidence, image_data)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          `;
+          await executeTursoSQL(insertSql, [
+            species_th,
+            species_en,
+            scientific_name,
+            taxonomy_class,
+            characteristics,
+            behavior,
+            location,
+            observer,
+            confidence,
+            state.currentImage.dataUrl
+          ]);
+          await refreshDatabaseRecords();
+          showToast('บันทึกข้อมูลสัตว์ลงฐานข้อมูล Turso เรียบร้อย!', 'success');
+        } else {
+          const newRecord = {
+            id: Date.now(),
+            species_th,
+            species_en,
+            scientific_name,
+            taxonomy_class,
+            characteristics,
+            behavior,
+            location,
+            observer,
+            confidence,
+            image_data: state.currentImage.dataUrl,
+            created_at: new Date().toISOString().replace('T', ' ').slice(0, 19)
+          };
+          state.records.unshift(newRecord);
+          saveLocalRecords(state.records);
+          addQueryLog('LOCAL', `INSERT INTO animal_observations (species_th, scientific_name, ...) VALUES ('${species_th}', '${scientific_name}', ...)`, 'OK (1 row inserted)');
+          renderDatabaseGrid();
+          updateRecordCountUI();
+          showToast('บันทึกข้อมูลลง Demo Storage สำเร็จ! (ดูได้ในแท็บคลังข้อมูล)', 'success');
+        }
+      } catch (err) {
+        showToast(`บันทึกไม่สำเร็จ: ${err.message}`, 'error');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = `
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+          </svg>
+          <span>บันทึกลงฐานข้อมูล Turso</span>
+        `;
+      }
+    }
+
+    async function refreshDatabaseRecords() {
+      if (state.isTursoConnected) {
+        try {
+          const res = await executeTursoSQL('SELECT * FROM animal_observations ORDER BY id DESC');
+          state.records = res.rows;
+          renderDatabaseGrid();
+          updateRecordCountUI();
+          showToast(`โหลดข้อมูลจาก Turso แล้ว (${state.records.length} รายการ)`, 'info');
+        } catch (err) {
+          showToast(`ไม่สามารถดึงข้อมูลจาก Turso: ${err.message}`, 'error');
+        }
+      } else {
+        state.records = loadLocalRecords();
+        addQueryLog('LOCAL', 'SELECT * FROM animal_observations ORDER BY id DESC', `OK (${state.records.length} rows)`);
+        renderDatabaseGrid();
+        updateRecordCountUI();
+      }
+    }
+
+    function requestDeleteRecord(id) {
+      state.pendingDeleteId = id;
+      const modal = document.getElementById('confirmDeleteModal');
+      modal.classList.remove('hidden');
+      document.getElementById('confirmDeleteBtn').onclick = () => executeDeleteRecord(id);
+    }
+
+    function closeDeleteModal() {
+      state.pendingDeleteId = null;
+      document.getElementById('confirmDeleteModal').classList.add('hidden');
+    }
+
+    async function executeDeleteRecord(id) {
+      closeDeleteModal();
+      try {
+        if (state.isTursoConnected) {
+          await executeTursoSQL('DELETE FROM animal_observations WHERE id = ?', [Number(id)]);
+          await refreshDatabaseRecords();
+          showToast('ลบข้อมูลออกจาก Turso เรียบร้อย', 'info');
+        } else {
+          state.records = state.records.filter((r) => String(r.id) !== String(id));
+          saveLocalRecords(state.records);
+          addQueryLog('LOCAL', `DELETE FROM animal_observations WHERE id = ${id}`, 'OK (1 row deleted)');
+          renderDatabaseGrid();
+          updateRecordCountUI();
+          showToast('ลบข้อมูลออกจาก Demo Storage เรียบร้อย', 'info');
+        }
+      } catch (err) {
+        showToast(`ลบข้อมูลไม่สำเร็จ: ${err.message}`, 'error');
+      }
+    }
+
+    // ---------- 10. DATABASE GALLERY RENDERER & DETAIL MODAL ----------
+    function renderDatabaseGrid() {
+      const grid = document.getElementById('databaseGrid');
+      const query = (document.getElementById('dbSearchInput')?.value || '').trim().toLowerCase();
+      const classFilter = document.getElementById('dbClassFilter')?.value || 'ALL';
+
+      const filtered = state.records.filter((rec) => {
+        const matchesClass = classFilter === 'ALL' || (rec.taxonomy_class || '').includes(classFilter);
+        if (!matchesClass) return false;
+        if (!query) return true;
+        const haystack = [
+          rec.species_th,
+          rec.species_en,
+          rec.scientific_name,
+          rec.taxonomy_class,
+          rec.characteristics,
+          rec.behavior,
+          rec.location,
+          rec.observer
+        ].join(' ').toLowerCase();
+        return haystack.includes(query);
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+            <p class="text-base font-bold text-slate-700">ไม่พบข้อมูลสัตว์ที่ตรงกับการค้นหา</p>
+            <p class="text-xs text-slate-500">ลองอัปโหลดภาพสัตว์ใหม่ในแท็บ "1. วิเคราะห์สัตว์" หรือล้างคำค้นหา</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((rec) => `
+        <article class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col">
+          <div class="relative aspect-[16/10] bg-slate-100 overflow-hidden cursor-pointer" onclick="openDetailModal('${rec.id}')">
+            <img src="${rec.image_data}" alt="${escapeHtml(rec.species_th)}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" onerror="this.src='https://placehold.co/600x375/ecfdf5/065f46?text=Ecopicos+Specimen'" />
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-900/75 text-white backdrop-blur-sm">
+              ${escapeHtml(rec.taxonomy_class.split(' ')[0])}
+            </span>
+            <span class="absolute top-3 right-3 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500 text-white shadow">
+              ${rec.confidence || 90}%
+            </span>
+          </div>
+
+          <div class="p-4 flex-1 flex flex-col space-y-3">
+            <div>
+              <h3 class="font-extrabold text-slate-900 text-base leading-snug cursor-pointer hover:text-emerald-700" onclick="openDetailModal('${rec.id}')">
+                ${escapeHtml(rec.species_th)}
+              </h3>
+              <p class="text-xs italic text-emerald-700 font-medium">${escapeHtml(rec.scientific_name)}</p>
+            </div>
+
+            <div class="space-y-1.5 text-xs text-slate-600 flex-1">
+              <p class="line-clamp-2"><strong class="text-slate-800">ลักษณะ:</strong> ${escapeHtml(rec.characteristics)}</p>
+              <p class="line-clamp-2"><strong class="text-slate-800">นิสัย:</strong> ${escapeHtml(rec.behavior)}</p>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+              <span class="truncate max-w-[60%]" title="${escapeHtml(rec.location)}">📍 ${escapeHtml(rec.location || 'ไม่ระบุ')}</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="openDetailModal('${rec.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold">ดูเพิ่ม</button>
+                <button type="button" onclick="requestDeleteRecord('${rec.id}')" class="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold" title="ลบรายการ">ลบ</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function openDetailModal(id) {
+      const rec = state.records.find((r) => String(r.id) === String(id));
+      if (!rec) return;
+
+      document.getElementById('detailTitle').textContent = rec.species_th;
+      document.getElementById('detailSci').textContent = `${rec.species_en} — ${rec.scientific_name}`;
+      document.getElementById('detailBody').innerHTML = `
+        <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 aspect-[16/10]">
+          <img src="${rec.image_data}" alt="${escapeHtml(rec.species_th)}" class="w-full h-full object-contain" onerror="this.src='https://placehold.co/640x400/ecfdf5/065f46?text=Ecopicos+Specimen'" />
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <span class="px-3 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 font-semibold">${escapeHtml(rec.taxonomy_class)}</span>
+          <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">ความแม่นยำ ${rec.confidence || 90}%</span>
+          <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-medium">📍 ${escapeHtml(rec.location || 'ไม่ระบุสถานที่')}</span>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-1.5">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-teal-700">ลักษณะที่สังเกตได้ (Observable Characteristics)</h4>
+          <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(rec.characteristics)}</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-1.5">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-700">นิสัยและพฤติกรรม (Behavior &amp; Habits)</h4>
+          <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(rec.behavior)}</p>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-2 border-t border-slate-100">
+          <span>ผู้บันทึก: <strong class="text-slate-700">${escapeHtml(rec.observer || '-')}</strong></span>
+          <span>วันที่บันทึก: ${escapeHtml(rec.created_at || '-')}</span>
+        </div>
+      `;
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    // ---------- 11. TURSO CONNECTION MODAL HANDLERS ----------
+    function openTursoModal() {
+      document.getElementById('tursoTestFeedback').classList.add('hidden');
+      document.getElementById('tursoModal').classList.remove('hidden');
+    }
+
+    function closeTursoModal() {
+      document.getElementById('tursoModal').classList.add('hidden');
+    }
+
+    async function connectAndInitTurso() {
+      const url = document.getElementById('tursoUrlInput').value.trim();
+      const token = document.getElementById('tursoTokenInput').value.trim();
+      const feedback = document.getElementById('tursoTestFeedback');
+      const btn = document.getElementById('connectTursoSubmitBtn');
+
+      if (!url || !token) {
+        feedback.className = 'rounded-xl p-3 text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
+        feedback.textContent = 'กรุณากรอกทั้ง Turso Database URL และ Auth Token';
+        feedback.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'กำลังเชื่อมต่อ...';
+      feedback.classList.add('hidden');
+
+      try {
+        // Test connection and auto-create schema
+        await ensureTursoSchema(url, token);
+
+        state.tursoUrl = url;
+        state.tursoToken = token;
+        state.isTursoConnected = true;
+
+        localStorage.setItem(STORAGE_KEYS.TURSO_CONFIG, JSON.stringify({ url, token }));
+        updateConnectionBadge();
+
+        // Check if table is empty; if empty, offer immediate seamless fetch
+        const existing = await executeTursoSQL('SELECT * FROM animal_observations ORDER BY id DESC');
+        state.records = existing.rows;
+        renderDatabaseGrid();
+        updateRecordCountUI();
+
+        feedback.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
+        feedback.textContent = `เชื่อมต่อ Turso สำเร็จ! พร้อมใช้งานตาราง animal_observations (${state.records.length} รายการ)`;
+        feedback.classList.remove('hidden');
+
+        showToast('เชื่อมต่อฐานข้อมูล Turso สำเร็จ!', 'success');
+        setTimeout(() => closeTursoModal(), 1000);
+      } catch (err) {
+        feedback.className = 'rounded-xl p-3 text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
+        feedback.textContent = `เชื่อมต่อไม่สำเร็จ: ${err.message}`;
+        feedback.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ทดสอบและเชื่อมต่อ Turso';
+      }
+    }
+
+    function disconnectTurso() {
+      state.isTursoConnected = false;
+      state.tursoUrl = '';
+      state.tursoToken = '';
+      localStorage.removeItem(STORAGE_KEYS.TURSO_CONFIG);
+      document.getElementById('tursoUrlInput').value = '';
+      document.getElementById('tursoTokenInput').value = '';
+      updateConnectionBadge();
+      state.records = loadLocalRecords();
+      renderDatabaseGrid();
+      updateRecordCountUI();
+      closeTursoModal();
+      showToast('สลับกลับสู่ Demo Mode (LocalStorage) แล้ว', 'info');
+    }
+
+    // ---------- 12. CSV EXPORT & CLIPBOARD UTILITIES ----------
+    function exportDatabaseCSV() {
+      if (!state.records.length) {
+        showToast('ไม่มีข้อมูลสำหรับส่งออก', 'error');
+        return;
+      }
+
+      const headers = ['ID', 'Species_TH', 'Species_EN', 'Scientific_Name', 'Taxonomy_Class', 'Characteristics', 'Behavior', 'Location', 'Observer', 'Confidence', 'Created_At'];
+      const escapeCsv = (val) => `"${String(val || '').replace(/"/g, '""')}"`;
+      const rows = state.records.map((r) => [
+        r.id, r.species_th, r.species_en, r.scientific_name, r.taxonomy_class,
+        r.characteristics, r.behavior, r.location, r.observer, r.confidence, r.created_at
+      ].map(escapeCsv).join(','));
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `ecopicos_biology_database_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('ส่งออกไฟล์ CSV สำหรับรายงานชีววิทยาแล้ว', 'success');
+    }
+
+    function copyCodeBlock(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const text = el.innerText || el.textContent;
+
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('คัดลอกคำสั่งไปยังคลิปบอร์ดแล้ว', 'success');
+      } catch (e) {
+        showToast('ไม่สามารถคัดลอกได้อัตโนมัติ', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // Boot application on page load
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
