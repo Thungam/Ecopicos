@@ -88,9 +88,9 @@
           </nav>
 
           <!-- Live Turso Database Status Pill -->
-          <button type="button" onclick="openTursoModal()" id="tursoStatusBtn" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100 transition-colors shadow-sm" title="ตั้งค่าการเชื่อมต่อฐานข้อมูล Turso">
-            <span id="tursoStatusDot" class="w-2.5 h-2.5 rounded-full bg-teal-500 animate-pulse"></span>
-            <span id="tursoStatusLabel">กำลังเชื่อมต่อ Turso...</span>
+          <button type="button" onclick="openTursoModal()" id="tursoStatusBtn" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 transition-colors shadow-sm" title="ตั้งค่าการเชื่อมต่อฐานข้อมูล Turso">
+            <span id="tursoStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+            <span id="tursoStatusLabel">Demo Mode (Local)</span>
           </button>
         </div>
 
@@ -475,14 +475,12 @@
 
           <!-- Step-by-Step Turso CLI & GitHub Pages Deployment -->
           <div class="space-y-4">
-            <h3 class="text-lg font-bold text-slate-900">การเชื่อมต่อ Turso แบบไม่ต้องติดตั้งโปรแกรม (Zero-Download Browser API)</h3>
+            <h3 class="text-lg font-bold text-slate-900">การเชื่อมต่อ Turso แบบปลอดภัย (กรอกและปกปิด URL/Token ไม่ต้องฝังในโค้ด)</h3>
 
             <div class="rounded-xl bg-teal-50 border border-teal-200 p-4 text-sm text-teal-900 space-y-1.5">
-              <p class="font-bold">เชื่อมต่ออัตโนมัติพร้อมใช้งานทันที!</p>
+              <p class="font-bold">ปลอดภัยพร้อมเผยแพร่บน Public GitHub Repository!</p>
               <p class="text-xs sm:text-sm leading-relaxed">
-                ไฟล์ <code class="font-mono bg-white/80 px-1.5 py-0.5 rounded">index.html</code> นี้ฝังการเชื่อมต่อฐานข้อมูล
-                <code class="font-mono bg-white/80 px-1.5 py-0.5 rounded">ecopicos-thungam.aws-ap-northeast-1.turso.io</code>
-                ไว้เรียบร้อยแล้ว และสื่อสารกับ Turso ผ่านมาตรฐาน <strong>HTTP v2 Pipeline API</strong> โดยตรงจากเบราว์เซอร์ ไม่จำเป็นต้องดาวน์โหลด Turso CLI หรือติดตั้ง Node.js ใดๆ เพียงอัปโหลดไฟล์นี้ขึ้น GitHub Pages ก็ใช้งานได้ทันที
+                ไฟล์ <code class="font-mono bg-white/80 px-1.5 py-0.5 rounded">index.html</code> นี้ <strong>ไม่ได้ฝัง</strong> Database URL หรือ Auth Token ไว้ในซอร์สโค้ด ผู้ใช้งานสามารถกดปุ่ม <strong>ตั้งค่า Turso DB</strong> เพื่อกรอกลิงก์ฐานข้อมูลและ Token แบบปกปิด (Masked Input) และเชื่อมต่อผ่าน <strong>Turso HTTP v2 Pipeline API</strong> โดยตรงจากเบราว์เซอร์โดยไม่ต้องดาวน์โหลด Turso CLI
               </p>
             </div>
 
@@ -518,7 +516,7 @@
 # หรือใช้คำสั่ง Git ดังนี้:
 git init
 git add index.html README.md
-git commit -m "Deploy Ecopicos Biology Web App with Built-in Turso DB"
+git commit -m "Deploy Ecopicos Biology Web App with Turso DB"
 git branch -M main
 git remote add origin https://github.com/&lt;your-username&gt;/ecopicos.git
 git push -u origin main
@@ -566,30 +564,39 @@ git push -u origin main
 
         <div class="space-y-3">
           <div>
-            <label for="tursoUrlInput" class="block text-xs font-bold text-slate-700 mb-1">Turso Database URL</label>
-            <input type="text" id="tursoUrlInput" placeholder="libsql://ecopicos-yourorg.turso.io" class="w-full px-3.5 py-2.5 text-sm font-mono rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+            <label for="tursoUrlInput" class="block text-xs font-bold text-slate-700 mb-1">Turso Database URL (ปกปิดอัตโนมัติ)</label>
+            <div class="relative">
+              <input type="password" id="tursoUrlInput" autocomplete="off" spellcheck="false" placeholder="libsql://your-db-name.turso.io" class="w-full pl-3.5 pr-16 py-2.5 text-sm font-mono rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+              <button type="button" data-toggle-for="tursoUrlInput" onclick="toggleSecretVisibility('tursoUrlInput', this)" class="absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors">
+                แสดง
+              </button>
+            </div>
           </div>
           <div>
-            <label for="tursoTokenInput" class="block text-xs font-bold text-slate-700 mb-1">Turso Auth Token</label>
-            <input type="password" id="tursoTokenInput" placeholder="eyJhbGciOi..." class="w-full px-3.5 py-2.5 text-sm font-mono rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+            <label for="tursoTokenInput" class="block text-xs font-bold text-slate-700 mb-1">Turso Auth Token (ปกปิดอัตโนมัติ)</label>
+            <div class="relative">
+              <input type="password" id="tursoTokenInput" autocomplete="off" spellcheck="false" placeholder="eyJhbGciOi..." class="w-full pl-3.5 pr-16 py-2.5 text-sm font-mono rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+              <button type="button" data-toggle-for="tursoTokenInput" onclick="toggleSecretVisibility('tursoTokenInput', this)" class="absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors">
+                แสดง
+              </button>
+            </div>
           </div>
+          <label class="flex items-center gap-2 text-xs text-slate-600 pt-1 cursor-pointer select-none">
+            <input type="checkbox" id="tursoRememberCheckbox" checked class="rounded border-slate-300 text-teal-600 focus:ring-teal-500" />
+            <span>จดจำค่าเชื่อมต่อไว้ในเบราว์เซอร์เครื่องนี้ (LocalStorage) เพื่อเชื่อมต่ออัตโนมัติครั้งถัดไป</span>
+          </label>
         </div>
 
         <div class="rounded-xl bg-teal-50 border border-teal-200 p-3 text-xs text-teal-900">
-          <strong>โหมดฝังฐานข้อมูลอัตโนมัติ:</strong> แอปนี้เชื่อมต่อกับฐานข้อมูล <strong>ecopicos-thungam</strong> ให้อัตโนมัติโดยไม่ต้องดาวน์โหลด Turso คุณสามารถกดปุ่มด้านล่างเพื่อสลับกลับไปใช้ค่าฐานข้อมูลที่ฝังไว้ หรือทดลองใช้ Demo Mode ได้ตลอดเวลา
+          <strong>การปกป้องข้อมูลเชื่อมต่อ:</strong> ลิงก์ฐานข้อมูลและ Auth Token จะไม่ถูกฝังอยู่ในซอร์สโค้ด GitHub และจะถูกซ่อนเป็นจุดรหัสผ่านทั้งสองช่อง หากไม่ติ๊ก "จดจำค่าเชื่อมต่อ" ข้อมูลจะถูกล้างทันทีเมื่อปิดแท็บเบราว์เซอร์
         </div>
 
         <div id="tursoTestFeedback" class="hidden rounded-xl p-3 text-xs font-medium"></div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="disconnectTurso()" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors">
-              สลับไป Demo Mode
-            </button>
-            <button type="button" onclick="useBuiltInTurso()" class="px-3 py-2 rounded-xl text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 transition-colors">
-              ใช้ค่า Turso ที่ฝังไว้
-            </button>
-          </div>
+          <button type="button" onclick="disconnectTurso()" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors">
+            ล้างค่าและสลับไป Demo Mode
+          </button>
           <div class="flex items-center gap-2">
             <button type="button" onclick="closeTursoModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">
               ยกเลิก
@@ -767,15 +774,15 @@ git push -u origin main
       token: 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTY5NjE5ODAsImlkIjoiMDFhMjYzNDYtMjUwMS03ZDdkLTlhODUtMDExZWM4OTkxMTE0Iiwia2lkIjoiTkFqOVVEek1SSlg3dXp3bDNhdEtKVGRSLUtveGJYSVV2VHFMcWVCZldjZyIsInJpZCI6ImYzMmU2MGE4LWQ3YjAtNGQzNS1hMDgzLWMyODg5OWRmZmE2YyJ9.155HM6bsnA5U0_zTZJiXiuDDRwEprt3SsGvnr6oH5CAy6hHs7u0QX9-3n9LnrcKjnkZrGnXpoYgAWSPDY3lOBg'
     };
 
+    // ---------- 2. APPLICATION STATE & STORAGE KEYS (NO HARDCODED CREDENTIALS) ----------
     const STORAGE_KEYS = {
       TURSO_CONFIG: 'ecopicos_turso_config_v1',
-      FORCE_DEMO: 'ecopicos_force_demo_v1',
       LOCAL_DB: 'ecopicos_local_records_v1'
     };
 
     const state = {
-      tursoUrl: DEFAULT_TURSO_CONFIG.url,
-      tursoToken: DEFAULT_TURSO_CONFIG.token,
+      tursoUrl: '',
+      tursoToken: '',
       isTursoConnected: false,
       records: [],
       currentImage: {
@@ -983,46 +990,32 @@ git push -u origin main
       populateSpeciesDropdown();
       setupDropZoneEvents();
 
-      const forceDemo = localStorage.getItem(STORAGE_KEYS.FORCE_DEMO) === 'true';
+      // Auto-reconnect only if the user previously saved their own Turso credentials in this browser
+      try {
+        const savedCfg = localStorage.getItem(STORAGE_KEYS.TURSO_CONFIG);
+        if (savedCfg) {
+          const cfg = JSON.parse(savedCfg);
+          if (cfg.url && cfg.token) {
+            state.tursoUrl = cfg.url;
+            state.tursoToken = cfg.token;
+            document.getElementById('tursoUrlInput').value = cfg.url;
+            document.getElementById('tursoTokenInput').value = cfg.token;
+            document.getElementById('tursoStatusLabel').textContent = 'กำลังเชื่อมต่อ Turso...';
 
-      if (!forceDemo) {
-        // Use saved custom config if present, otherwise use the engraved DEFAULT_TURSO_CONFIG
-        let activeUrl = DEFAULT_TURSO_CONFIG.url;
-        let activeToken = DEFAULT_TURSO_CONFIG.token;
-
-        try {
-          const savedCfg = localStorage.getItem(STORAGE_KEYS.TURSO_CONFIG);
-          if (savedCfg) {
-            const cfg = JSON.parse(savedCfg);
-            if (cfg.url && cfg.token) {
-              activeUrl = cfg.url;
-              activeToken = cfg.token;
-            }
+            await ensureTursoSchema(cfg.url, cfg.token);
+            state.isTursoConnected = true;
+            updateConnectionBadge();
+            await refreshDatabaseRecords();
+            return;
           }
-        } catch (e) {
-          console.warn('Could not read saved Turso config, using engraved default.');
         }
-
-        state.tursoUrl = activeUrl;
-        state.tursoToken = activeToken;
-        document.getElementById('tursoUrlInput').value = activeUrl;
-        document.getElementById('tursoTokenInput').value = activeToken;
-
-        try {
-          // Connect directly over browser HTTP v2 Pipeline & auto-create schema
-          await ensureTursoSchema(activeUrl, activeToken);
-          state.isTursoConnected = true;
-          updateConnectionBadge();
-          await refreshDatabaseRecords();
-          return;
-        } catch (err) {
-          console.warn('Auto-connect to Turso failed, falling back to Demo Mode:', err);
-          state.isTursoConnected = false;
-          showToast(`เชื่อมต่อ Turso อัตโนมัติไม่สำเร็จ (${err.message}) กำลังใช้งาน Demo Mode ชั่วคราว`, 'error');
-        }
+      } catch (err) {
+        console.warn('Saved Turso reconnect failed, falling back to Demo Mode:', err);
+        state.isTursoConnected = false;
+        showToast(`เชื่อมต่อ Turso ที่บันทึกไว้ไม่สำเร็จ (${err.message}) กำลังใช้งาน Demo Mode ชั่วคราว`, 'error');
       }
 
-      // Fallback: Demo Mode with pre-seeded Thai wildlife specimens
+      // Default: Demo Mode with pre-seeded Thai wildlife specimens until user enters Turso credentials
       updateConnectionBadge();
       state.records = loadLocalRecords();
       addQueryLog('LOCAL', 'SELECT * FROM animal_observations ORDER BY created_at DESC', `Loaded ${state.records.length} demo specimens`);
@@ -1071,7 +1064,7 @@ git push -u origin main
         btn.className = 'inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100 transition-colors shadow-sm';
         dot.className = 'w-2.5 h-2.5 rounded-full bg-teal-500';
         label.textContent = 'Turso Connected';
-        if (saveTarget) saveTarget.textContent = `Turso Edge DB (${state.tursoUrl.replace(/^https?:\/\/|^libsql:\/\//, '').split('/')[0]})`;
+        if (saveTarget) saveTarget.textContent = 'Turso Edge DB (เชื่อมต่อแล้ว • ปกปิด URL)';
       } else {
         btn.className = 'inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 transition-colors shadow-sm';
         dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse';
@@ -1765,18 +1758,38 @@ git push -u origin main
     }
 
     // ---------- 11. TURSO CONNECTION MODAL HANDLERS ----------
+    function toggleSecretVisibility(inputId, btnEl) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      if (btnEl) btnEl.textContent = isHidden ? 'ซ่อน' : 'แสดง';
+    }
+
+    function concealTursoInputs() {
+      ['tursoUrlInput', 'tursoTokenInput'].forEach((id) => {
+        const input = document.getElementById(id);
+        if (input) input.type = 'password';
+        const btn = document.querySelector(`[data-toggle-for="${id}"]`);
+        if (btn) btn.textContent = 'แสดง';
+      });
+    }
+
     function openTursoModal() {
+      concealTursoInputs();
       document.getElementById('tursoTestFeedback').classList.add('hidden');
       document.getElementById('tursoModal').classList.remove('hidden');
     }
 
     function closeTursoModal() {
+      concealTursoInputs();
       document.getElementById('tursoModal').classList.add('hidden');
     }
 
     async function connectAndInitTurso() {
       const url = document.getElementById('tursoUrlInput').value.trim();
       const token = document.getElementById('tursoTokenInput').value.trim();
+      const remember = document.getElementById('tursoRememberCheckbox')?.checked ?? true;
       const feedback = document.getElementById('tursoTestFeedback');
       const btn = document.getElementById('connectTursoSubmitBtn');
 
@@ -1799,11 +1812,14 @@ git push -u origin main
         state.tursoToken = token;
         state.isTursoConnected = true;
 
-        localStorage.removeItem(STORAGE_KEYS.FORCE_DEMO);
-        localStorage.setItem(STORAGE_KEYS.TURSO_CONFIG, JSON.stringify({ url, token }));
+        if (remember) {
+          localStorage.setItem(STORAGE_KEYS.TURSO_CONFIG, JSON.stringify({ url, token }));
+        } else {
+          localStorage.removeItem(STORAGE_KEYS.TURSO_CONFIG);
+        }
         updateConnectionBadge();
 
-        // Check if table is empty; if empty, offer immediate seamless fetch
+        // Fetch existing records from Turso
         const existing = await executeTursoSQL('SELECT * FROM animal_observations ORDER BY id DESC');
         state.records = existing.rows;
         renderDatabaseGrid();
@@ -1829,24 +1845,16 @@ git push -u origin main
       state.isTursoConnected = false;
       state.tursoUrl = '';
       state.tursoToken = '';
-      localStorage.setItem(STORAGE_KEYS.FORCE_DEMO, 'true');
       localStorage.removeItem(STORAGE_KEYS.TURSO_CONFIG);
       document.getElementById('tursoUrlInput').value = '';
       document.getElementById('tursoTokenInput').value = '';
+      concealTursoInputs();
       updateConnectionBadge();
       state.records = loadLocalRecords();
       renderDatabaseGrid();
       updateRecordCountUI();
       closeTursoModal();
-      showToast('สลับกลับสู่ Demo Mode (LocalStorage) แล้ว', 'info');
-    }
-
-    async function useBuiltInTurso() {
-      localStorage.removeItem(STORAGE_KEYS.FORCE_DEMO);
-      localStorage.removeItem(STORAGE_KEYS.TURSO_CONFIG);
-      document.getElementById('tursoUrlInput').value = DEFAULT_TURSO_CONFIG.url;
-      document.getElementById('tursoTokenInput').value = DEFAULT_TURSO_CONFIG.token;
-      await connectAndInitTurso();
+      showToast('ล้างค่าเชื่อมต่อและสลับกลับสู่ Demo Mode (LocalStorage) แล้ว', 'info');
     }
 
     // ---------- 12. CSV EXPORT & CLIPBOARD UTILITIES ----------
